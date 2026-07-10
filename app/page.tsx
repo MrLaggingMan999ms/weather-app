@@ -1,10 +1,10 @@
 "use client";
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import AirPollution from "./Components/AirPollution/AirPollution";
 import DailyForecast from "./Components/DailyForecast/DailyForecast";
 import FeelsLike from "./Components/FeelsLike/FeelsLike";
 import Humidity from "./Components/Humidity/Humidity";
-import Mapbox from "./Components/Mapbox/Mapbox";
 import Navbar from "./Components/Navbar";
 import Population from "./Components/Population/Population";
 import Pressure from "./Components/Pressure/Pressure";
@@ -16,6 +16,8 @@ import Wind from "./Components/Wind/Wind";
 import defaultStates from "./utils/defaultStates";
 import FiveDayForecast from "./Components/FiveDayForecast/FiveDayForecast";
 import { useGlobalContextUpdate } from "./context/globalContext";
+
+const Mapbox = dynamic(() => import("./Components/Mapbox/Mapbox"), { ssr: false });
 
 export default function Home() {
   const { setActiveCityCoords } = useGlobalContextUpdate();
@@ -68,7 +70,10 @@ export default function Home() {
                         getClickedCityCords(state.lat, state.lon);
                       }}
                     >
-                      <p className="px-6 py-4">{state.name}</p>
+                      <p className="px-6 py-4">
+                        {state.name}, {state.state && state.state + ","}{" "}
+                        {state.country}
+                      </p>
                     </div>
                   );
                 })}
@@ -78,17 +83,10 @@ export default function Home() {
         </div>
       </div>
 
-      <footer className="py-4 flex justify-center pb-8">
-        <p className="footer-text text-sm flex items-center gap-1">
-          Made by
-          <Image src={"/logo-white.svg"} alt="logo" width={20} height={20} />
-          <a
-            href="https://thecodedealer.com"
-            target="_blank"
-            className=" text-green-300 font-bold"
-          >
-            TheCodeDealer
-          </a>
+      <footer className="py-4 flex  pb-8">
+        <p className="footer-text text-sm flex items-right gap-1">
+          Reference by TheCodeDealer<br/>
+          Made by MrLaggingMan999ms
         </p>
       </footer>
     </main>

@@ -23,7 +23,7 @@ function Navbar() {
           <Button
             className="source-code-btn flex items-center gap-2"
             onClick={() => {
-              router.push("https//github.com");
+              router.push("https://github.com/MrLaggingMan999ms/weather-app");
             }}
           >
             {github} Source Code

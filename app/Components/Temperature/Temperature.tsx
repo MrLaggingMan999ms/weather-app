@@ -38,7 +38,7 @@ function Temperature() {
     return <div>Loading...</div>;
   }
 
-  const { main, timezone, name, weather } = forecast;
+  const { main, timezone, name, weather, sys } = forecast;
 
   const temp = kelvinToCelsius(main?.temp);
   const minTemp = kelvinToCelsius(main?.temp_min);
@@ -72,7 +72,9 @@ function Temperature() {
         <span className="font-medium">{localTime}</span>
       </p>
       <p className="pt-2 font-bold flex gap-1">
-        <span>{name}</span>
+        <span>
+          {name}, {sys?.country}
+        </span>
         <span>{navigation}</span>
       </p>
       <p className="py-10 text-9xl font-bold self-center">{temp}°</p>
