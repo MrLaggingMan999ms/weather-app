@@ -1,89 +1,88 @@
 "use client";
-import axios from "axios";
 import React, { useContext, createContext, useState, useEffect } from "react";
 import defaultStates from "../utils/defaultStates";
 
-import { debounce } from "lodash";
-
 const GlobalContext = createContext();
 const GlobalContextUpdate = createContext();
+
+function debounce(fn, ms) {
+  let timer;
+  const debounced = (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+  debounced.cancel = () => clearTimeout(timer);
+  return debounced;
+}
 
 export const GlobalContextProvider = ({ children }) => {
   const [forecast, setForecast] = useState({});
   const [geoCodedList, setGeoCodedList] = useState(defaultStates);
   const [inputValue, setInputValue] = useState("");
-
-  const [activeCityCoords, setActiveCityCoords] = useState([
-    16.8661, 96.1951,
-  ]);
-
+  const [activeCityCoords, setActiveCityCoords] = useState([16.8661, 96.1951]);
   const [airQuality, setAirQuality] = useState({});
   const [fiveDayForecast, setFiveDayForecast] = useState({});
-  const [uvIndex, seUvIndex] = useState({});
+  const [uvIndex, setUvIndex] = useState({});
+
+  const fetchJson = async (url) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
 
   const fetchForecast = async (lat, lon) => {
     try {
-      const res = await axios.get(`api/weather?lat=${lat}&lon=${lon}`);
-
-      setForecast(res.data);
+      const data = await fetchJson(`api/weather?lat=${lat}&lon=${lon}`);
+      setForecast(data);
     } catch (error) {
       console.log("Error fetching forecast data: ", error.message);
     }
   };
 
-  // Air Quality
   const fetchAirQuality = async (lat, lon) => {
     try {
-      const res = await axios.get(`api/pollution?lat=${lat}&lon=${lon}`);
-      setAirQuality(res.data);
+      const data = await fetchJson(`api/pollution?lat=${lat}&lon=${lon}`);
+      setAirQuality(data);
     } catch (error) {
       console.log("Error fetching air quality data: ", error.message);
     }
   };
 
-  // five day forecast
   const fetchFiveDayForecast = async (lat, lon) => {
     try {
-      const res = await axios.get(`api/fiveday?lat=${lat}&lon=${lon}`);
-
-      setFiveDayForecast(res.data);
+      const data = await fetchJson(`api/fiveday?lat=${lat}&lon=${lon}`);
+      setFiveDayForecast(data);
     } catch (error) {
       console.log("Error fetching five day forecast data: ", error.message);
     }
   };
 
-  //geocoded list
   const fetchGeoCodedList = async (search) => {
     try {
-      const res = await axios.get(`/api/geocoded?search=${search}`);
-
-      setGeoCodedList(res.data);
+      const data = await fetchJson(`/api/geocoded?search=${search}`);
+      setGeoCodedList(data);
     } catch (error) {
       console.log("Error fetching geocoded list: ", error.message);
     }
   };
 
-  //fetch uv data
   const fetchUvIndex = async (lat, lon) => {
     try {
-      const res = await axios.get(`/api/uv?lat=${lat}&lon=${lon}`);
-
-      seUvIndex(res.data);
+      const data = await fetchJson(`/api/uv?lat=${lat}&lon=${lon}`);
+      setUvIndex(data);
     } catch (error) {
       console.error("Error fetching the forecast:", error);
     }
   };
 
-  // handle input
   const handleInput = (e) => {
     setInputValue(e.target.value);
-
     if (e.target.value === "") {
       setGeoCodedList(defaultStates);
     }
   };
 
-  // debounce function
+  // debounced geocoding search
   useEffect(() => {
     const debouncedFetch = debounce((search) => {
       fetchGeoCodedList(search);
@@ -93,8 +92,7 @@ export const GlobalContextProvider = ({ children }) => {
       debouncedFetch(inputValue);
     }
 
-    // cleanup
-    return () => debouncedFetch.cancel();
+    return () => debouncedFetch.cancel?.();
   }, [inputValue]);
 
   useEffect(() => {
@@ -117,11 +115,7 @@ export const GlobalContextProvider = ({ children }) => {
         setActiveCityCoords,
       }}
     >
-      <GlobalContextUpdate.Provider
-        value={{
-          setActiveCityCoords,
-        }}
-      >
+      <GlobalContextUpdate.Provider value={{ setActiveCityCoords }}>
         {children}
       </GlobalContextUpdate.Provider>
     </GlobalContext.Provider>

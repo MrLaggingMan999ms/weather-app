@@ -1,4 +1,5 @@
-import moment from "moment";
+import { clearSky, cloudy, drizzleIcon, rain, snow } from "./Icons";
+import type { ReactNode } from "react";
 
 export const kelvinToCelsius = (kelvin: number) => {
   return Math.round(kelvin - 273.15);
@@ -8,66 +9,37 @@ export const kelvinToFahrenheit = (kelvin: number) => {
   return Math.round((kelvin - 273.15) * (9 / 5) + 32);
 };
 
+// timezone is shift from UTC in seconds (from OWM API)
 export const unixToTime = (unix: number, timezone: number) => {
-  return moment
-    .unix(unix)
-    .utcOffset(timezone / 60)
-    .format("HH:mm");
+  const d = new Date((unix + timezone) * 1000);
+  const h = d.getUTCHours().toString().padStart(2, "0");
+  const m = d.getUTCMinutes().toString().padStart(2, "0");
+  return `${h}:${m}`;
 };
 
 export const unixToDay = (unix: number) => {
-  return moment.unix(unix).format("ddd");
+  const d = new Date(unix * 1000);
+  return d.toLocaleDateString("en-US", { weekday: "short" });
 };
 
 export const formatNumber = (num: number) => {
-  if (num >= 1000000) {
-    return (num / 1000000).toFixed(1) + "M";
-  } else if (num >= 1000) {
-    return (num / 1000).toFixed(1) + "K";
-  } else {
-    return num;
-  }
+  if (num >= 1_000_000) return (num / 1_000_000).toFixed(1) + "M";
+  if (num >= 1_000) return (num / 1_000).toFixed(1) + "K";
+  return num;
 };
 
-export const airQulaityIndexText = [
-  {
-    rating: 10,
-    description: "excellent",
-  },
-  {
-    rating: 20,
-    description: "good",
-  },
-  {
-    rating: 30,
-    description: "satisfactory",
-  },
-  {
-    rating: 40,
-    description: "fair",
-  },
-  {
-    rating: 50,
-    description: "moderate",
-  },
-  {
-    rating: 60,
-    description: "moderate",
-  },
-  {
-    rating: 70,
-    description: "poor",
-  },
-  {
-    rating: 80,
-    description: "poor",
-  },
-  {
-    rating: 90,
-    description: "very poor",
-  },
-  {
-    rating: 100,
-    description: "very poor",
-  },
-];
+// OWM AQI: 1-5
+const aqiLabels = ["", "excellent", "good", "satisfactory", "fair", "moderate", "poor", "very poor"];
+
+export const getAQIText = (aqi: number) => aqiLabels[aqi] ?? "unknown";
+
+export const getWeatherIcon = (weatherMain: string): ReactNode => {
+  switch (weatherMain) {
+    case "Drizzle": return drizzleIcon;
+    case "Rain": return rain;
+    case "Snow": return snow;
+    case "Clear": return clearSky;
+    case "Clouds": return cloudy;
+    default: return clearSky;
+  }
+};

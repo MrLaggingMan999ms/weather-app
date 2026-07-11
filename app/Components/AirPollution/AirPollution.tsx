@@ -1,7 +1,7 @@
 "use client";
 import { useGlobalContext } from "@/app/context/globalContext";
 import { thermo } from "@/app/utils/Icons";
-import { airQulaityIndexText } from "@/app/utils/misc";
+import { getAQIText } from "@/app/utils/misc";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import React from "react";
@@ -9,7 +9,6 @@ import React from "react";
 function AirPollution() {
   const { airQuality } = useGlobalContext();
 
-  // check if airQuality is available, check if necessary properties are available
   if (
     !airQuality ||
     !airQuality.list ||
@@ -21,11 +20,7 @@ function AirPollution() {
     );
   }
 
-  const airQualityIndex = airQuality.list[0].main.aqi * 10;
-
-  const filteredIndex = airQulaityIndexText.find((item) => {
-    return item.rating === airQualityIndex;
-  });
+  const aqi = airQuality.list[0].main.aqi;
 
   return (
     <div
@@ -33,10 +28,10 @@ function AirPollution() {
        dark:bg-dark-grey shadow-sm dark:shadow-none col-span-full sm-2:col-span-2 md:col-span-2 xl:col-span-2"
     >
       <h2 className="flex items-center gap-2 font-medium">
-        {thermo}Air Pollusion
+        {thermo} Air Pollution
       </h2>
-      <Progress value={airQualityIndex} max={100} className="progress" />
-      <p className="text-sm">Air quality is {filteredIndex?.description}. </p>
+      <Progress value={aqi * 20} max={100} className="progress" />
+      <p className="text-sm">Air quality is {getAQIText(aqi)}. </p>
     </div>
   );
 }

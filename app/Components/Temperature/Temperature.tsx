@@ -1,16 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useGlobalContext } from "@/app/context/globalContext";
-import {
-  clearSky,
-  cloudy,
-  drizzleIcon,
-  navigation,
-  rain,
-  snow,
-} from "@/app/utils/Icons";
-import { kelvinToCelsius, kelvinToFahrenheit } from "@/app/utils/misc";
-import moment from "moment";
+import { navigation } from "@/app/utils/Icons";
+import { kelvinToCelsius, kelvinToFahrenheit, getWeatherIcon } from "@/app/utils/misc";
 import {
   Tooltip,
   TooltipTrigger,
@@ -21,12 +13,11 @@ import {
 function Temperature() {
   const { forecast } = useGlobalContext();
 
-  const [localTime, setLocalTime] = useState<string>("");
-  const [currentDay, setCurrentDay] = useState<string>("");
+  const [localTime, setLocalTime] = useState("");
+  const [currentDay, setCurrentDay] = useState("");
   const [tempUnit, setTempUnit] = useState<"C" | "F">("C");
   const [timeFormat, setTimeFormat] = useState<24 | 12>(24);
 
-  // Load preferences from localStorage on mount
   useEffect(() => {
     const savedTemp = localStorage.getItem("tempUnit");
     const savedTime = localStorage.getItem("timeFormat");
@@ -39,19 +30,24 @@ function Temperature() {
     if (!forecast) return;
 
     const interval = setInterval(() => {
-      const localMoment = moment().utcOffset(forecast.timezone / 60);
-      const format = timeFormat === 24 ? "HH:mm:ss" : "hh:mm:ss A";
-      const formatedTime = localMoment.format(format);
-      const day = localMoment.format("dddd");
+      const now = new Date(Date.now() + (forecast.timezone || 0) * 1000);
+      const hh = String(now.getUTCHours()).padStart(2, "0");
+      const mm = String(now.getUTCMinutes()).padStart(2, "0");
+      const ss = String(now.getUTCSeconds()).padStart(2, "0");
+      const h12 = now.getUTCHours() % 12 || 12;
+      const ampm = now.getUTCHours() >= 12 ? "PM" : "AM";
 
-      setLocalTime(formatedTime);
-      setCurrentDay(day);
+      const time = timeFormat === 24 ? `${hh}:${mm}:${ss}` : `${h12}:${mm}:${ss} ${ampm}`;
+      const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+      setLocalTime(time);
+      setCurrentDay(days[now.getUTCDay()]);
     }, 1000);
 
     return () => clearInterval(interval);
   }, [forecast, timeFormat]);
 
-  if (!forecast || !forecast?.weather) {
+  if (!forecast || !forecast.weather) {
     return <div>Loading...</div>;
   }
 
@@ -75,23 +71,6 @@ function Temperature() {
     const next = timeFormat === 24 ? 12 : 24;
     setTimeFormat(next);
     localStorage.setItem("timeFormat", String(next));
-  };
-
-  const getIcon = () => {
-    switch (weatherMain) {
-      case "Drizzle":
-        return drizzleIcon;
-      case "Rain":
-        return rain;
-      case "Snow":
-        return snow;
-      case "Clear":
-        return clearSky;
-      case "Clouds":
-        return cloudy;
-      default:
-        return clearSky;
-    }
   };
 
   return (
@@ -140,16 +119,12 @@ function Temperature() {
 
         <div>
           <div>
-            <span>{getIcon()}</span>
+            <span>{getWeatherIcon(weatherMain)}</span>
             <p className="pt-2 capitalize text-lg font-medium">{description}</p>
           </div>
           <p className="flex items-center gap-2">
-            <span>
-              Low: {minTemp}°{tempUnit}
-            </span>
-            <span>
-              High: {maxTemp}°{tempUnit}
-            </span>
+            <span>Low: {minTemp}°{tempUnit}</span>
+            <span>High: {maxTemp}°{tempUnit}</span>
           </p>
         </div>
       </div>

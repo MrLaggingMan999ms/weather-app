@@ -5,30 +5,25 @@ import React from "react";
 import { github } from "../utils/Icons";
 import ThemeDropdown from "./ThemeDropdown/ThemeDropdown";
 import SearchDialog from "./SearchDialog/SearchDialog";
-import { useGlobalContext } from "../context/globalContext";
 
 function Navbar() {
   const router = useRouter();
-  const { state } = useGlobalContext();
 
   return (
-    <div className="w-full py-4 flex items-center justify-between">
-      <div className="left"></div>
-      <div className="search-container flex shrink-0 w-full gap-2 sm:w-fit">
+    <div className="w-full py-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div className="w-full sm:w-auto">
         <SearchDialog />
-
-        <div className="btn-group flex items-center gap-2">
-          <ThemeDropdown />
-
-          <Button
-            className="source-code-btn flex items-center gap-2"
-            onClick={() => {
-              router.push("https://github.com/MrLaggingMan999ms/weather-app");
-            }}
-          >
-            {github} Source Code
-          </Button>
-        </div>
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <ThemeDropdown />
+        <Button
+          className="source-code-btn flex items-center gap-2"
+          onClick={() => {
+            router.push("https://github.com/MrLaggingMan999ms/weather-app");
+          }}
+        >
+          {github} Source Code
+        </Button>
       </div>
     </div>
   );
