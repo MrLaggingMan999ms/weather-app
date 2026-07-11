@@ -14,13 +14,23 @@ function SearchDialog() {
   const { setActiveCityCoords } = useGlobalContextUpdate();
 
   const [hoveredIndex, setHoveredIndex] = React.useState<number>(0);
+  const [open, setOpen] = React.useState(false);
 
-  const getClickedCoords = (lat: number, lon: number) => {
+  const selectCity = (lat: number, lon: number) => {
     setActiveCityCoords([lat, lon]);
+    setOpen(false);
   };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && geoCodedList?.length) {
+      const item = geoCodedList[hoveredIndex];
+      if (item) selectCity(item.lat, item.lon);
+    }
+  };
+
   return (
     <div className="search-btn">
-      <Dialog>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button
             variant="outline"
@@ -39,6 +49,7 @@ function SearchDialog() {
             <CommandInput
               value={inputValue}
               onChangeCapture={handleInput}
+              onKeyDown={handleKeyDown}
               placeholder="Type a command or search..."
             />
             <ul className="px-3 pb-2">
@@ -64,11 +75,11 @@ function SearchDialog() {
                       <li
                         key={index}
                         onMouseEnter={() => setHoveredIndex(index)}
-                        className={`py-3 px-2 text-sm  rounded-sm cursor-default
+                        className={`py-3 px-2 text-sm  rounded-sm cursor-pointer
                         ${hoveredIndex === index ? "bg-accent" : ""}
                       `}
                         onClick={() => {
-                          getClickedCoords(item.lat, item.lon);
+                          selectCity(item.lat, item.lon);
                         }}
                       >
                         <p className=" text">
